@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from hotel_booking.api import app
 from hotel_booking.availability_client import Query, check_many, fetch_with_retry
+from hotel_booking.config import get_settings
 
 pytestmark = pytest.mark.integration
 STAY = {"check_in": "2026-12-20", "check_out": "2026-12-23"}
@@ -18,6 +19,7 @@ STAY = {"check_in": "2026-12-20", "check_out": "2026-12-23"}
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'api.db').as_posix()}")
+    get_settings.cache_clear()  # settings must see the test database
     with TestClient(app) as test_client:  # runs lifespan -> creates schema in the test DB
         for number, room_type, price in [
             (101, "single", 1200),

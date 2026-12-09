@@ -41,6 +41,7 @@ logger = logging.getLogger("hotel_booking.api")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
+    app.title = f"{settings.app_name} API"  # read here, not at import time
     configure_logging(settings.log_level)
     engine = make_engine(settings.database_url)
     Base.metadata.create_all(engine)  # no-op if alembic already created the schema
@@ -58,7 +59,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title=f"{get_settings().app_name} API",
+    title="Hotel Booking API",
     version=__version__,
     lifespan=lifespan,
     description="Variant 8: rooms, guests and reservations.",
